@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ ev.title }} - EventHub{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-2 break-anywhere text-break">{{ ev.title }}</h1>
+
+<div class="mb-2">
+    {% for t in ev.tags %}
+    <span class="badge bg-light text-dark border">{{ t.name }}</span>
+    {% endfor %}
+</div>
+
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    <span class="badge text-bg-secondary">
+        <span id="attendee-count">{{ attendee_count }}</span> registered
+    </span>
+
+    {% if ev.start_time %}
+    <span class="badge text-bg-info">Starts: {{ ev.start_time }}</span>
+    {% endif %}
+
+    {% if ev.location %}
+    <span class="badge text-bg-light border break-anywhere text-break">Location: {{ ev.location }}</span>
+    {% endif %}
+</div>
+
+<p class="mb-4 break-anywhere pre-wrap text-break">{{ ev.description }}</p>
+
+{% if ev.start_time %}
+<a class="btn btn-outline-primary" href="{{ url_for('events.export_ics', event_id=ev.id) }}">Export .ics</a>
+{% endif %}
+
+<hr class="my-4">
+
+{% if current_user.is_authenticated %}
+{% if is_owner %}
+<div class="d-flex gap-2">
+    <a class="btn btn-primary" href="{{ url_for('events.edit_event', event_id=ev.id) }}">Edit</a>
+
+    <!-- Delete must be POST + CSRF -->
+    <form method="post" action="{{ url_for('events.delete_event', event_id=ev.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-danger" type="submit" onclick="return confirm('Delete this event?');">
+            Delete
+        </button>
+    </form>
+</div>
+{% else %}
+<div class="d-flex align-items-center gap-2">
+    <button id="reg-btn" class="btn {% if is_registered %}btn-outline-secondary{% else %}btn-success{% endif %}"
+        data-event-id="{{ ev.id }}" {% if not can_register %}disabled{% endif %}>
+        {% if is_registered %}Unregister{% else %}Register{% endif %}
+    </button>
+
+    {% if not can_register %}
+    <span class="text-muted small">Registration is disabled (past event or invalid).</span>
+    {% endif %}
+</div>
+
+<div id="reg-msg" class="mt-2 small" aria-live="polite"></div>
+{% endif %}
+{% else %}
+<p class="text-muted">Please <a href="{{ url_for('auth.login') }}">login</a> to register.</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/register.js') }}"></script>
+{% endblock %}

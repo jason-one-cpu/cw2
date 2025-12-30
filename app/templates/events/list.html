@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Events - EventHub{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Events</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3" aria-label="Search and filter events">
+    <div class="col-md-5">
+        <label class="form-label" for="q">Search</label>
+        <input id="q" name="q" class="form-control" value="{{ q }}" placeholder="Title or keywords">
+    </div>
+
+    <div class="col-md-3">
+        <label class="form-label" for="tag">Tag</label>
+        <select id="tag" name="tag" class="form-select">
+            <option value="">All</option>
+            {% for t in tags %}
+            <option value="{{ t.id }}" {% if tag_id==t.id %}selected{% endif %}>{{ t.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <label class="form-label" for="sort">Sort</label>
+        <select id="sort" name="sort" class="form-select">
+            <option value="newest" {% if sort=="newest" %}selected{% endif %}>Newest</option>
+            <option value="upcoming" {% if sort=="upcoming" %}selected{% endif %}>Upcoming</option>
+            <option value="popular" {% if sort=="popular" %}selected{% endif %}>Most registered</option>
+        </select>
+    </div>
+
+    <div class="col-md-2 d-grid">
+        <button class="btn btn-primary" type="submit">Apply</button>
+    </div>
+</form>
+
+<div class="row g-3">
+    {% for item in rows %}
+    {% if item is sequence and item|length >= 2 %}
+    {% set ev = item[0] %}
+    {% set reg_count = item[1] %}
+    {% else %}
+    {% set ev = item %}
+    {% set reg_count = (ev.attendee_count if ev.attendee_count is defined else 0) %}
+    {% endif %}
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <h2 class="h5 mb-1 flex-grow-1 event-title">
+                        <a class="event-title-link text-break" href="{{ url_for('events.detail', event_id=ev.id) }}"
+                            title="{{ ev.title }}">
+                            {{ ev.title }}
+                        </a>
+                    </h2>
+                    <span class="badge text-bg-secondary flex-shrink-0">{{ reg_count }} registered</span>
+                </div>
+
+                <div class="mb-2">
+                    {% for t in ev.tags %}
+                    <span class="badge bg-light text-dark border">{{ t.name }}</span>
+                    {% endfor %}
+                </div>
+
+                <p id="desc-{{ ev.id }}" class="event-desc clamp-2 mb-1 text-break" title="{{ ev.description }}">
+                    {{ ev.description }}
+                </p>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a class="small" href="{{ url_for('events.detail', event_id=ev.id) }}">View details</a>
+
+                    <button type="button" class="btn btn-link btn-sm p-0 js-toggle-clamp" data-target="desc-{{ ev.id }}"
+                        aria-controls="desc-{{ ev.id }}" aria-expanded="false" data-more-label="More"
+                        data-less-label="Less" hidden>
+                        More
+                    </button>
+                </div>
+
+                <div class="small text-muted mt-2 event-meta text-break">
+                    {% if ev.start_time %}Starts: {{ ev.start_time }} | {% endif %}
+                    Location: {{ ev.location or "Online/Unspecified" }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <p>No events found.</p>
+    {% endfor %}
+</div>
+
+{% if pagination.pages > 1 %}
+<nav class="mt-3" aria-label="Pagination">
+    <ul class="pagination">
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+            <a class="page-link"
+                href="{{ url_for('events.list_events', q=q, tag=tag_id, sort=sort, page=pagination.prev_num) }}">Prev</a>
+        </li>
+        <li class="page-item disabled">
+            <span class="page-link">Page {{ pagination.page }} / {{ pagination.pages }}</span>
+        </li>
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+            <a class="page-link"
+                href="{{ url_for('events.list_events', q=q, tag=tag_id, sort=sort, page=pagination.next_num) }}">Next</a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

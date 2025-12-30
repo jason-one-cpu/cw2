@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Register - EventHub{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Register</h1>
+
+<form method="post" class="card p-3" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="mb-3">
+        <label class="form-label" for="{{ form.username.id }}">{{ form.username.label.text }}</label>
+        {{ form.username(class="form-control") }}
+        {% for e in form.username.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="{{ form.email.id }}">{{ form.email.label.text }}</label>
+        {{ form.email(class="form-control") }}
+        {% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="{{ form.password.id }}">{{ form.password.label.text }}</label>
+        {{ form.password(class="form-control") }}
+        {% for e in form.password.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="{{ form.confirm.id }}">{{ form.confirm.label.text }}</label>
+        {{ form.confirm(class="form-control") }}
+        {% for e in form.confirm.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+
+    <button class="btn btn-primary" type="submit">Create account</button>
+</form>
+{% endblock %}

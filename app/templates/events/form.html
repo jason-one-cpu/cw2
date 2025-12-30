@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}{% if mode=="edit" %}Edit{% else %}Create{% endif %} Event - EventHub{% endblock %}
+{% block content %}
+
+{% set TITLE_MAX = 120 %}
+{% set DESC_MAX = 2000 %}
+{% set LOC_MAX = 120 %}
+
+<h1 class="h3 mb-3">{% if mode=="edit" %}Edit{% else %}Create{% endif %} event</h1>
+
+{# Accessible error summary (top-of-form) #}
+{% if form.errors %}
+<div class="alert alert-danger" role="alert" aria-labelledby="form-errors-title">
+    <h2 id="form-errors-title" class="h6 mb-2">Please fix the following errors:</h2>
+    <ul class="mb-0">
+        {% for name, errors in form.errors.items() %}
+        {% if name in form and name != "csrf_token" %}
+        {% for err in errors %}
+        <li>
+            <a href="#{{ form[name].id }}" class="alert-link">
+                {{ form[name].label.text }}: {{ err }}
+            </a>
+        </li>
+        {% endfor %}
+        {% endif %}
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<form method="post" class="card p-3" aria-describedby="formHelp">
+    {{ form.hidden_tag() }}
+
+    <p id="formHelp" class="text-muted small mb-3">
+        Fields marked required must be completed. Errors will be announced above and next to the field.
+    </p>
+
+    {# ---- Title ---- #}
+    {% set title_invalid = (form.title.errors|length > 0) %}
+    <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <label class="form-label mb-0" for="{{ form.title.id }}">
+                {{ form.title.label.text }} <span class="text-danger" aria-hidden="true">*</span>
+                <span class="visually-hidden">(required)</span>
+            </label>
+            <small class="text-muted" id="count-{{ form.title.id }}" data-count-for="{{ form.title.id }}"
+                aria-live="polite"></small>
+        </div>
+
+        {{ form.title(
+        class=("form-control" ~ (" is-invalid" if title_invalid else "")),
+        maxlength=TITLE_MAX,
+        minlength=3,
+        required=True,
+        autocomplete="off",
+        placeholder="e.g. Career networking night",
+        aria_invalid=("true" if title_invalid else "false"),
+        aria_describedby=("titleHelp count-" ~ form.title.id ~ (" titleError" if title_invalid else ""))
+        ) }}
+
+        <div id="titleHelp" class="form-text">Max {{ TITLE_MAX }} characters.</div>
+        {% if title_invalid %}
+        <div id="titleError" class="invalid-feedback d-block">
+            {% for e in form.title.errors %}{{ e }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    {# ---- Description ---- #}
+    {% set desc_invalid = (form.description.errors|length > 0) %}
+    <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <label class="form-label mb-0" for="{{ form.description.id }}">
+                {{ form.description.label.text }} <span class="text-danger" aria-hidden="true">*</span>
+                <span class="visually-hidden">(required)</span>
+            </label>
+            <small class="text-muted" id="count-{{ form.description.id }}" data-count-for="{{ form.description.id }}"
+                aria-live="polite"></small>
+        </div>
+
+        {{ form.description(
+        class=("form-control" ~ (" is-invalid" if desc_invalid else "")),
+        rows="6",
+        maxlength=DESC_MAX,
+        minlength=10,
+        required=True,
+        placeholder="Describe the event (what, who, agenda, requirements...)",
+        aria_invalid=("true" if desc_invalid else "false"),
+        aria_describedby=("descHelp count-" ~ form.description.id ~ (" descError" if desc_invalid else ""))
+        ) }}
+
+        <div id="descHelp" class="form-text">Min 10 characters. Max {{ DESC_MAX }} characters.</div>
+        {% if desc_invalid %}
+        <div id="descError" class="invalid-feedback d-block">
+            {% for e in form.description.errors %}{{ e }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    {# ---- Location ---- #}
+    {% set loc_invalid = (form.location.errors|length > 0) %}
+    <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <label class="form-label mb-0" for="{{ form.location.id }}">{{ form.location.label.text }}</label>
+            <small class="text-muted" id="count-{{ form.location.id }}" data-count-for="{{ form.location.id }}"
+                aria-live="polite"></small>
+        </div>
+
+        {{ form.location(
+        class=("form-control" ~ (" is-invalid" if loc_invalid else "")),
+        maxlength=LOC_MAX,
+        placeholder="e.g. Room 2.13 / Online",
+        autocomplete="off",
+        aria_invalid=("true" if loc_invalid else "false"),
+        aria_describedby=("locHelp count-" ~ form.location.id ~ (" locError" if loc_invalid else ""))
+        ) }}
+
+        <div id="locHelp" class="form-text">Optional. Max {{ LOC_MAX }} characters.</div>
+        {% if loc_invalid %}
+        <div id="locError" class="invalid-feedback d-block">
+            {% for e in form.location.errors %}{{ e }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    {# ---- Start time ---- #}
+    {% set st_invalid = (form.start_time.errors|length > 0) %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ form.start_time.id }}">{{ form.start_time.label.text }}</label>
+
+        {{ form.start_time(
+        class=("form-control" ~ (" is-invalid" if st_invalid else "")),
+        step="60",
+        aria_invalid=("true" if st_invalid else "false"),
+        aria_describedby=("startHelp" ~ (" startError" if st_invalid else ""))
+        ) }}
+
+        <div id="startHelp" class="form-text">
+            Optional. Note: current server-side validation compares against UTC time. If you run the app in a non-UTC
+            timezone,
+            enter a UTC time to avoid false “past time” errors.
+            {% if ev is defined and ev.start_time %}
+            <span class="d-block">Current value: {{ ev.start_time }}</span>
+            {% endif %}
+        </div>
+
+        {% if st_invalid %}
+        <div id="startError" class="invalid-feedback d-block">
+            {% for e in form.start_time.errors %}{{ e }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    {# ---- Tags ---- #}
+    {% set tags_invalid = (form.tags.errors|length > 0) %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ form.tags.id }}">
+            {{ form.tags.label.text }} <span class="text-danger" aria-hidden="true">*</span>
+            <span class="visually-hidden">(required)</span>
+        </label>
+
+        {{ form.tags(
+        class=("form-select" ~ (" is-invalid" if tags_invalid else "")),
+        size="6",
+        required=True,
+        aria_invalid=("true" if tags_invalid else "false"),
+        aria_describedby=("tagsHelp" ~ (" tagsError" if tags_invalid else ""))
+        ) }}
+
+        <div id="tagsHelp" class="form-text">Hold Ctrl (Windows) / Cmd (Mac) to select multiple.</div>
+
+        {% if tags_invalid %}
+        <div id="tagsError" class="invalid-feedback d-block">
+            {% for e in form.tags.errors %}{{ e }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('events.list_events') }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

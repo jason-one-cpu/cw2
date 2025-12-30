@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Recommended - EventHub{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Recommended for you</h1>
+
+<p class="text-muted">
+    Advanced feature: hybrid scoring (tag preference + popularity + recency).
+    If no tag-matched events are available, we fill results with "Trending" events (popularity + recency) and explain
+    why.
+</p>
+
+<div class="row g-3">
+    {% for r in recs %}
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h2 class="h5 mb-0">
+                        <a href="{{ url_for('events.detail', event_id=r.event.id) }}">{{ r.event.title }}</a>
+                    </h2>
+                    {% if r.bucket == "Personalized" %}
+                    <span class="badge text-bg-success">Personalized</span>
+                    {% else %}
+                    <span class="badge text-bg-secondary">Trending</span>
+                    {% endif %}
+                </div>
+
+                <div class="small text-muted mb-2">
+                    Score: {{ "%.3f"|format(r.score) }}
+                    (tag {{ "%.2f"|format(r.tag_score) }},
+                    pop {{ "%.2f"|format(r.popularity_score) }},
+                    rec {{ "%.2f"|format(r.recency_score) }})
+                </div>
+
+                {% if r.matched_tags %}
+                <div class="mb-2">
+                    <span class="text-muted small">Matched tags:</span>
+                    {% for t in r.matched_tags %}
+                    <span class="badge bg-success-subtle text-success-emphasis">{{ t }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <p class="small text-muted mb-2">{{ r.why }}</p>
+
+                <p class="mb-2 clamp-2">{{ r.event.description }}</p>
+
+                <div class="small text-muted">
+                    {% if r.event.start_time %}Starts: {{ r.event.start_time }} | {% endif %}
+                    Location: {{ r.event.location or "Online/Unspecified" }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p>No recommendations yet. Register for some events first.</p>
+    {% endfor %}
+</div>
+{% endblock %}

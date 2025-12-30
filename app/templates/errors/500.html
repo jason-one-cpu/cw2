@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}500 Server Error - EventHub{% endblock %}
+{% block content %}
+<h1 class="display-6">500 Server Error</h1>
+<p class="text-muted">Something went wrong on the server.</p>
+<a class="btn btn-primary" href="{{ url_for('events.list_events') }}">Back to Events</a>
+{% endblock %}
