@@ -8,18 +8,51 @@ from sqlalchemy import func
 
 from ..extensions import db
 from ..forms import EventForm
-from ..models import AuditLog, Event, Tag, registrations, utcnow
+from ..models import AuditLog, Event, Tag, registrations
 from ..services.audit_log import log_action
 from ..services.recommender import recommend_for_user
 
 events_bp = Blueprint("events", __name__)
 
 
-def _paginate(query, page: int, per_page: int):
-    # Works across Flask-SQLAlchemy versions
-    if hasattr(db, "paginate"):
-        return db.paginate(query, page=page, per_page=per_page, error_out=False)
-    return query.paginate(page=page, per_page=per_page, error_out=False)
+def _paginate_tuple_query(query, page: int, per_page: int):
+    """
+    可靠分页：专门用于 query 返回多列（例如 (Event, reg_count)）的情况。
+    不用 db.paginate / query.paginate，避免某些版本在多列时“标量化”导致只返回 Event。
+    """
+    if page is None or page < 1:
+        page = 1
+    if per_page is None or per_page < 1:
+        per_page = 8
+
+    total = query.order_by(None).count()
+    items = query.limit(per_page).offset((page - 1) * per_page).all()
+
+    pages = (total + per_page - 1) // per_page if total else 1
+
+    class P:
+        pass
+
+    p = P()
+    p.page = page
+    p.per_page = per_page
+    p.total = total
+    p.items = items
+    p.pages = pages
+    p.has_prev = page > 1
+    p.has_next = page < pages
+    p.prev_num = page - 1
+    p.next_num = page + 1
+    return p
+
+
+def _is_admin() -> bool:
+    """
+    Only the account with email admin@qq.com is treated as admin.
+    """
+    if not current_user.is_authenticated:
+        return False
+    return (current_user.email or "").strip().lower() == "admin@qq.com"
 
 
 @events_bp.get("/events")
@@ -61,7 +94,8 @@ def list_events():
     else:
         query = query.order_by(Event.created_at.desc())
 
-    pagination = _paginate(query, page, per_page)
+    # IMPORTANT: 使用稳定的 tuple 分页
+    pagination = _paginate_tuple_query(query, page, per_page)
     rows = pagination.items  # list[(Event, reg_count)]
 
     tags = Tag.query.order_by(Tag.name.asc()).all()
@@ -108,10 +142,12 @@ def detail(event_id: int):
     if not ev:
         return render_template("errors/404.html"), 404
 
-    # Count & registration check
-    attendee_count = db.session.query(func.count(registrations.c.user_id)).filter(
-        registrations.c.event_id == ev.id
-    ).scalar() or 0
+    attendee_count = (
+        db.session.query(func.count(registrations.c.user_id))
+        .filter(registrations.c.event_id == ev.id)
+        .scalar()
+        or 0
+    )
 
     is_owner = current_user.is_authenticated and ev.owner_id == current_user.id
 
@@ -120,12 +156,11 @@ def detail(event_id: int):
         exists = db.session.execute(
             registrations.select().where(
                 registrations.c.user_id == current_user.id,
-                registrations.c.event_id == ev.id
+                registrations.c.event_id == ev.id,
             )
         ).first()
         is_registered = bool(exists)
 
-    # Can register?
     can_register = (
         current_user.is_authenticated
         and (not is_owner)
@@ -210,7 +245,6 @@ def export_ics(event_id: int):
 @events_bp.get("/events/recommended")
 @login_required
 def recommended():
-    # Candidates with counts
     cnt_sub = (
         db.session.query(
             registrations.c.event_id.label("event_id"),
@@ -235,7 +269,6 @@ def recommended():
 @events_bp.get("/me")
 @login_required
 def my_hub():
-    # Useful user feature
     created = Event.query.filter_by(owner_id=current_user.id).order_by(Event.created_at.desc()).all()
     registered = list(current_user.registered_events)
     return render_template("events/my.html", created=created, registered=registered)
@@ -244,10 +277,14 @@ def my_hub():
 @events_bp.get("/logs")
 @login_required
 def logs():
-    # Privacy-friendly: only show current user's logs (good design)
+    """
+    Admin-only logs.
+    """
+    if not _is_admin():
+        return render_template("errors/403.html"), 403
+
     rows = (
         AuditLog.query
-        .filter(AuditLog.user_id == current_user.id)
         .order_by(AuditLog.created_at.desc())
         .limit(200)
         .all()

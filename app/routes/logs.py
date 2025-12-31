@@ -1,19 +1,31 @@
-from flask import Blueprint, render_template
-from flask_login import login_required, current_user
-from ..models import LogEntry
+from flask import Blueprint, abort, render_template
+from flask_login import current_user, login_required
+
+from ..models import AuditLog
 
 bp = Blueprint("logs", __name__, url_prefix="/logs")
+
+
+def _is_admin() -> bool:
+    return (
+        current_user.is_authenticated
+        and (current_user.email or "").lower() == "admin@qq.com"
+    )
 
 
 @bp.get("/")
 @login_required
 def index():
-    # 只显示当前用户的日志（更安全）
-    logs = (
-        LogEntry.query
-        .filter(LogEntry.user_id == current_user.id)
-        .order_by(LogEntry.timestamp.desc())
+    # ✅后端强制权限：不是 admin 直接 403
+    if not _is_admin():
+        abort(403)
+
+    # ✅管理员可查看全站最近日志（最多200条）
+    rows = (
+        AuditLog.query
+        .order_by(AuditLog.created_at.desc())
         .limit(200)
         .all()
     )
-    return render_template("logs/index.html", logs=logs)
+
+    return render_template("logs/index.html", rows=rows)

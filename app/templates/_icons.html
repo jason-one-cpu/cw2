@@ -1,0 +1,18 @@
+{# app/templates/_icons.html #}
+
+{% macro tag_icon_path(tag_name) -%}
+{%- set n = (tag_name|default('', true)|lower|trim) -%}
+{%- if n == 'tech' -%}img/icon_tech.svg
+{%- elif n == 'networking' -%}img/icon_networking.svg
+{%- elif n == 'music' -%}img/icon_music.svg
+{%- elif n == 'sports' -%}img/icon_sports.svg
+{%- elif n == 'arts' -%}img/icon_arts.svg
+{%- elif n == 'study' -%}img/icon_study.svg
+{%- else -%}img/icon_tag_default.svg
+{%- endif -%}
+{%- endmacro %}
+
+{% macro tag_icon(tag_name, cls='tag-icon', alt_prefix='Tag') -%}
+<img src="{{ url_for('static', filename=tag_icon_path(tag_name)) }}" class="{{ cls }}"
+    alt="{{ alt_prefix }}: {{ tag_name }}" loading="lazy" width="18" height="18">
+{%- endmacro %}

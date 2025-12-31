@@ -1,7 +1,40 @@
 {% extends "base.html" %}
 {% block title %}403 Forbidden - EventHub{% endblock %}
+
 {% block content %}
-<h1 class="display-6">403 Forbidden</h1>
-<p class="text-muted">You do not have permission to access this page.</p>
-<a class="btn btn-primary" href="{{ url_for('events.list_events') }}">Back to Events</a>
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <section class="p-4 border rounded bg-light" role="alert" aria-labelledby="err-title"
+            aria-describedby="err-desc">
+            <h1 id="err-title" class="h3 mb-2">403 Forbidden</h1>
+
+            <p id="err-desc" class="text-muted mb-3">
+                You don’t have permission to access this page.
+                {% if current_user.is_authenticated %}
+                If you believe this is a mistake, please contact the site administrator.
+                {% else %}
+                You may need to log in with an authorised account.
+                {% endif %}
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary" href="{{ url_for('events.list_events') }}">Back to Events</a>
+
+                {% if not current_user.is_authenticated %}
+                <a class="btn btn-outline-secondary" href="{{ url_for('auth.login') }}">Go to Login</a>
+                {% endif %}
+
+                <button type="button" class="btn btn-outline-secondary" onclick="history.back()">
+                    Go Back
+                </button>
+            </div>
+
+            <hr class="my-3">
+
+            <p class="small text-muted mb-0">
+                Tip: If this is the admin-only Logs page, sign in with the admin account (e.g. admin@qq.com).
+            </p>
+        </section>
+    </div>
+</div>
 {% endblock %}

@@ -12,11 +12,11 @@
 <div class="row g-3">
     {% for r in recs %}
     <div class="col-md-6">
-        <div class="card h-100">
+        <div class="card event-card h-100">
             <div class="card-body">
                 <div class="d-flex align-items-center justify-content-between mb-2">
                     <h2 class="h5 mb-0">
-                        <a href="{{ url_for('events.detail', event_id=r.event.id) }}">{{ r.event.title }}</a>
+                        <a class="event-title-link" href="{{ url_for('events.detail', event_id=r.event.id) }}">{{ r.event.title }}</a>
                     </h2>
                     {% if r.bucket == "Personalized" %}
                     <span class="badge text-bg-success">Personalized</span>

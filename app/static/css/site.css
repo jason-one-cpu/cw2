@@ -49,23 +49,36 @@
     font-weight: 600;
 }
 
-/* --- Truncation + long-token safety --- */
+/* --- Truncation + long-token safety (FINAL, minimal, no conflicts) --- */
 
-/* Title in a flex row must allow shrinking, otherwise ellipsis won't work */
+/* Allow Bootstrap grid/flex children to shrink; required for ellipsis to work */
+.row>[class*="col"] {
+    min-width: 0;
+}
+
+/* Title container in flex row must allow shrinking */
 .event-title {
     min-width: 0;
 }
 
-/* Single-line ellipsis for very long titles */
-.event-title-link {
+/*
+  Event title link: keep inside the card width.
+  Your title element is: <a class="event-title-link text-break" ...>
+  We override Bootstrap .text-break and your global wrap-anywhere to avoid overflow/vertical breaking.
+*/
+a.event-title-link {
     display: block;
     max-width: 100%;
+    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
+
+    /* override Bootstrap/text-break + global wrapping rules */
+    overflow-wrap: normal !important;
+    word-break: normal !important;
 }
 
-/* Break very long tokens (e.g., 222222222...) so they don't overflow the card */
+/* Descriptions / meta can still break anywhere to prevent overflow */
 .event-desc,
 .event-meta,
 .table td.small {
@@ -93,7 +106,7 @@
     max-height: none;
 }
 
-/* Prevent long unbroken strings (e.g., 111111...) from breaking layout */
+/* General long-token safety inside cards and tables (kept as you had it) */
 .card a,
 .card p,
 .table td {
@@ -101,47 +114,219 @@
     word-break: break-word;
 }
 
-/* When user clicks "More", remove clamping */
-.clamp-off {
-    display: block;
-    overflow: visible;
-}
-
-/* Prevent long unbroken strings from breaking layout */
-.event-title-link,
-.event-desc,
-.event-meta {
-    overflow-wrap: anywhere;
-    word-break: break-word;
-}
-
-/* More 状态：取消截断 */
-.clamp-off {
-    display: block;
-    overflow: visible;
-}
-
-/* 防止“无空格长串”撑破布局 */
-.event-title-link,
-.event-desc,
-.event-meta {
-    overflow-wrap: anywhere;
-    word-break: break-word;
-}
-
-/* Prevent horizontal overflow caused by very long unbroken strings */
+/* Prevent horizontal overflow (kept as you had it) */
 html,
 body {
     overflow-x: hidden;
 }
 
-/* Force break anywhere for long strings (IDs, long numbers, long URLs) */
+/* Force break anywhere for long strings */
 .break-anywhere {
     overflow-wrap: anywhere;
     word-break: break-word;
 }
 
-/* Preserve user line breaks in description, but still allow wrapping */
+/* Preserve user line breaks in description */
 .pre-wrap {
     white-space: pre-wrap;
+}
+
+/* === Images (SVG) === */
+.brand-mark {
+    width: 28px;
+    height: 28px;
+    vertical-align: middle;
+}
+
+.hero-banner {
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+}
+
+.event-cover {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    background: #f8f9fa;
+}
+
+.tag-icon {
+    width: 18px;
+    height: 18px;
+    vertical-align: -3px;
+    margin-right: 6px;
+}
+
+.tag-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Create page illustration: keep your original banner crop style */
+.create-hero-img {
+    display: block;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto 16px;
+
+    height: 200px;
+    object-fit: cover;
+    object-position: 50% 55%;
+    border-radius: 16px;
+}
+
+/* hard override Bootstrap .text-break on titles */
+a.event-title-link.text-break {
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    word-wrap: normal !important;
+    /* 关键：覆盖 Bootstrap 的 word-wrap */
+    overflow-wrap: normal !important;
+    /* 兜底 */
+    word-break: normal !important;
+}
+
+/* allow the flex container that holds the title to shrink */
+.d-flex.flex-grow-1 {
+    min-width: 0;
+}
+
+/* ===== Event cards: hover animation & “real card” feel ===== */
+.event-card{
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  box-shadow: 0 1px 2px rgba(0,0,0,.06);
+  border: 1px solid rgba(0,0,0,.08);
+}
+
+/* subtle top “cover strip” even without an image */
+.event-card::before{
+  content:"";
+  display:block;
+  height: 46px;
+  background: linear-gradient(90deg, rgba(13,110,253,.12), rgba(99,102,241,.10));
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+/* lift on hover */
+.event-card:hover{
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0,0,0,.12);
+  border-color: rgba(13,110,253,.22);
+}
+
+/* make the strip feel “alive” on hover */
+.event-card:hover::before{
+  opacity: 1;
+  transform: scaleX(1.02);
+}
+
+/* clickable title styling */
+.event-card a.event-title-link{
+  font-weight: 700;
+  text-decoration: none;
+  transition: color .18s ease, text-decoration-color .18s ease;
+}
+
+.event-card:hover a.event-title-link{
+  text-decoration: underline;
+}
+
+/* keyboard accessibility (tab focus) */
+.event-card:focus-within{
+  outline: 3px solid rgba(13,110,253,.35);
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce){
+  .event-card, .event-card::before, .event-card a.event-title-link{
+    transition: none !important;
+  }
+}
+
+
+/* Small card hover animation */
+.event-card {
+    position: relative;
+    overflow: hidden;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+    border: 1px solid rgba(0, 0, 0, .08);
+}
+
+.event-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
+    border-color: rgba(13, 110, 253, .22);
+}
+
+/* keyboard focus */
+.event-card:focus-within {
+    outline: 3px solid rgba(13, 110, 253, .35);
+    outline-offset: 2px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .event-card {
+        transition: none !important;
+    }
+}
+
+
+/* ===== Event detail page polish ===== */
+.event-detail-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.event-detail-card {
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
+    border: 1px solid rgba(0, 0, 0, .08);
+    overflow: hidden;
+}
+
+/* 标题更醒目且允许长内容断行 */
+.event-detail-title {
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    line-height: 1.15;
+    margin-top: 2px;
+}
+
+/* meta 与按钮的视觉一致性 */
+.event-detail-meta .badge {
+    font-weight: 600;
+}
+
+.event-detail-actions .btn {
+    white-space: nowrap;
+}
+
+/* 描述更舒服 + 不溢出 */
+.event-detail-desc {
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* 分割线更柔和 */
+.event-detail-card hr {
+    opacity: .12;
+}
+
+
+
+
+/* hide the placeholder cover image only */
+img[src*="event_placeholder"] {
+    display: none !important;
 }

@@ -1,6 +1,11 @@
 {% extends "base.html" %}
+{% from "_icons.html" import tag_icon %}
 {% block title %}Events - EventHub{% endblock %}
 {% block content %}
+
+<img src="{{ url_for('static', filename='img/hero_eventhub.svg') }}" alt="EventHub banner" class="hero-banner mb-3"
+    loading="lazy" decoding="async">
+
 <h1 class="h3 mb-3">Events</h1>
 
 <form method="get" class="row g-2 align-items-end mb-3" aria-label="Search and filter events">
@@ -11,12 +16,13 @@
 
     <div class="col-md-3">
         <label class="form-label" for="tag">Tag</label>
-        <select id="tag" name="tag" class="form-select">
+        <select id="tag" name="tag" class="form-select" aria-describedby="tagHelp">
             <option value="">All</option>
             {% for t in tags %}
             <option value="{{ t.id }}" {% if tag_id==t.id %}selected{% endif %}>{{ t.name }}</option>
             {% endfor %}
         </select>
+        <div id="tagHelp" class="visually-hidden">Choose a tag to filter events.</div>
     </div>
 
     <div class="col-md-2">
@@ -34,31 +40,32 @@
 </form>
 
 <div class="row g-3">
-    {% for item in rows %}
-    {% if item is sequence and item|length >= 2 %}
-    {% set ev = item[0] %}
-    {% set reg_count = item[1] %}
-    {% else %}
-    {% set ev = item %}
-    {% set reg_count = (ev.attendee_count if ev.attendee_count is defined else 0) %}
-    {% endif %}
-
+    {% for ev, reg_count in rows %}
     <div class="col-md-6">
-        <div class="card h-100">
+        <div class="card event-card h-100">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start gap-2">
-                    <h2 class="h5 mb-1 flex-grow-1 event-title">
-                        <a class="event-title-link text-break" href="{{ url_for('events.detail', event_id=ev.id) }}"
-                            title="{{ ev.title }}">
-                            {{ ev.title }}
-                        </a>
-                    </h2>
+                    <div class="d-flex align-items-start gap-2 flex-grow-1">
+                        <img src="{{ url_for('static', filename='img/event_placeholder.svg') }}" alt=""
+                            class="event-card-icon" aria-hidden="true" loading="lazy" decoding="async">
+
+                        <h2 class="h5 mb-1 flex-grow-1 event-title">
+                            <a class="event-title-link" href="{{ url_for('events.detail', event_id=ev.id) }}"
+                                title="{{ ev.title }}">
+                                {{ ev.title }}
+                            </a>
+                        </h2>
+                    </div>
+
                     <span class="badge text-bg-secondary flex-shrink-0">{{ reg_count }} registered</span>
                 </div>
 
                 <div class="mb-2">
                     {% for t in ev.tags %}
-                    <span class="badge bg-light text-dark border">{{ t.name }}</span>
+                    <span class="badge bg-light text-dark border me-1 tag-badge">
+                        {{ tag_icon(t.name) }}
+                        <span class="ms-1">{{ t.name }}</span>
+                    </span>
                     {% endfor %}
                 </div>
 
@@ -83,9 +90,10 @@
             </div>
         </div>
     </div>
-
     {% else %}
-    <p>No events found.</p>
+    <div class="col-12">
+        <p class="mb-0">No events found.</p>
+    </div>
     {% endfor %}
 </div>
 
@@ -106,4 +114,5 @@
     </ul>
 </nav>
 {% endif %}
+
 {% endblock %}

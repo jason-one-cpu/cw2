@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Study icon">
+  <rect x="10" y="14" width="76" height="68" rx="18" fill="#0d6efd" opacity="0.10"/>
+  <path d="M26 34 h44 a6 6 0 0 1 6 6 v24 a6 6 0 0 1-6 6 H26 Z" fill="#0d6efd" opacity="0.85"/>
+  <path d="M26 34 v36" stroke="#fff" stroke-opacity="0.9" stroke-width="4"/>
+  <path d="M40 44 h26" stroke="#fff" stroke-opacity="0.9" stroke-width="4" stroke-linecap="round"/>
+  <path d="M40 56 h20" stroke="#fff" stroke-opacity="0.9" stroke-width="4" stroke-linecap="round"/>
+</svg>

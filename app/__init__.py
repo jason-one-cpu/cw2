@@ -36,10 +36,12 @@ def create_app() -> Flask:
     from .routes.auth import auth_bp
     from .routes.api import api_bp
     from .routes.events import events_bp
+    from .routes.logs import bp as logs_bp  # ✅新增：Logs 蓝图
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(api_bp)
     app.register_blueprint(events_bp)
+    app.register_blueprint(logs_bp)  # ✅新增：注册 Logs 路由
 
     @app.get("/")
     def home():

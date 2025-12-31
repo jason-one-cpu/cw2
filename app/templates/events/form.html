@@ -28,6 +28,10 @@
 </div>
 {% endif %}
 
+<img src="{{ url_for('static', filename='img/event_creator.png') }}" alt="welcome to event creator"
+    class="create-hero-img mb-3" loading="lazy" decoding="async">
+
+
 <form method="post" class="card p-3" aria-describedby="formHelp">
     {{ form.hidden_tag() }}
 
